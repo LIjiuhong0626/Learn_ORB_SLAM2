@@ -23,6 +23,8 @@
 #include<algorithm>
 #include<fstream>
 #include<chrono>
+#include<cstdlib>
+#include<unistd.h>
 
 #include<opencv2/core/core.hpp>
 
@@ -35,10 +37,21 @@ void LoadImages(const string &strFile, vector<string> &vstrImageFilenames,
 
 int main(int argc, char **argv)
 {
-    if(argc != 4)
+    if(argc != 4 && argc != 5)
     {
-        cerr << endl << "Usage: ./mono_tum path_to_vocabulary path_to_settings path_to_sequence" << endl;
+        cerr << endl << "Usage: ./mono_tum path_to_vocabulary path_to_settings path_to_sequence [--no-viewer]" << endl;
         return 1;
+    }
+
+    bool bUseViewer = true;
+    if(argc == 5)
+    {
+        if(string(argv[4]) != "--no-viewer")
+        {
+            cerr << endl << "Unknown option: " << argv[4] << endl;
+            return 1;
+        }
+        bUseViewer = false;
     }
 
     // Retrieve paths to images
@@ -50,7 +63,7 @@ int main(int argc, char **argv)
     int nImages = vstrImageFilenames.size();
 
     // Create SLAM system. It initializes all system threads and gets ready to process frames.
-    ORB_SLAM2::System SLAM(argv[1],argv[2],ORB_SLAM2::System::MONOCULAR,true);
+    ORB_SLAM2::System SLAM(argv[1],argv[2],ORB_SLAM2::System::MONOCULAR,bUseViewer);
 
     // Vector for tracking time statistics
     vector<float> vTimesTrack;
@@ -65,7 +78,7 @@ int main(int argc, char **argv)
     for(int ni=0; ni<nImages; ni++)
     {
         // Read image from file
-        im = cv::imread(string(argv[3])+"/"+vstrImageFilenames[ni],CV_LOAD_IMAGE_UNCHANGED);
+        im = cv::imread(string(argv[3])+"/"+vstrImageFilenames[ni],cv::IMREAD_UNCHANGED);
         double tframe = vTimestamps[ni];
 
         if(im.empty())
@@ -129,6 +142,11 @@ void LoadImages(const string &strFile, vector<string> &vstrImageFilenames, vecto
 {
     ifstream f;
     f.open(strFile.c_str());
+    if(!f.is_open())
+    {
+        cerr << "Failed to open image list: " << strFile << endl;
+        exit(1);
+    }
 
     // skip first three lines
     string s0;
@@ -136,10 +154,9 @@ void LoadImages(const string &strFile, vector<string> &vstrImageFilenames, vecto
     getline(f,s0);
     getline(f,s0);
 
-    while(!f.eof())
+    string s;
+    while(getline(f,s))
     {
-        string s;
-        getline(f,s);
         if(!s.empty())
         {
             stringstream ss;

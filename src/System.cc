@@ -25,6 +25,7 @@
 #include <thread>
 #include <pangolin/pangolin.h>
 #include <iomanip>
+#include <unistd.h>
 
 namespace ORB_SLAM2
 {
@@ -315,8 +316,8 @@ void System::Shutdown()
         usleep(5000);
     }
 
-    if(mpViewer)
-        pangolin::BindToContext("ORB-SLAM2: Map Viewer");
+    // The viewer thread owns the Pangolin context. Rebinding a context after
+    // that thread has finished can deadlock with newer Pangolin releases.
 }
 
 void System::SaveTrajectoryTUM(const string &filename)

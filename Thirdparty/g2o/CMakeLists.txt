@@ -3,6 +3,11 @@ SET(CMAKE_LEGACY_CYGWIN_WIN32 0)
 
 PROJECT(g2o)
 
+# ORB-SLAM2 is built as C++11. Keep Eigen's allocation and alignment ABI
+# identical across libg2o.so and libORB_SLAM2.so.
+SET(CMAKE_CXX_STANDARD 11)
+SET(CMAKE_CXX_STANDARD_REQUIRED ON)
+
 SET(g2o_C_FLAGS)
 SET(g2o_CXX_FLAGS)
 
